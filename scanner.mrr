@@ -51,7 +51,7 @@ Function.create main() -> i32:
                             let s_ciktisi = script_sonuclari[s_isim]
                             println("       * #{s_isim}: \n         #{trim(s_ciktisi)}")
     catch hata:
-        println("\n❌ Tarama sırasında bir hata oluştu veya python-nmap yüklü değil!")
+        println("\nTarama sırasında bir hata oluştu veya python-nmap yüklü değil!")
         println("Sisteminizde kurulu olduğundan emin olun (Terminalde: pip install python-nmap)")
         println("Hata detayı: #{hata}")
     0
