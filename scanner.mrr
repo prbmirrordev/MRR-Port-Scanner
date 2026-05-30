@@ -1,0 +1,58 @@
+module mrr_advanced_scanner
+add.code "nmap"
+
+#[entry]
+Function.create main() -> i32:
+    println("  __  __  ____   ____  ")
+    println(" |  \\/  ||  _ \\ |  _ \\ ")
+    println(" | \\  / || |_) || |_) |")
+    println(" | |\\/| ||  _ < |  _ < ")
+    println(" |_|  |_||_| \\_\\|_| \\_\\")
+    println("")
+    println("=====================================================")
+    println("      Gelişmiş Zafiyet Tarayıcı (Nmap Motoru ve mrr dili ile yazılmıştır.) ")
+    println("=====================================================")
+    let hedef = input("\n[?] Lütfen taranacak IP adresini veya URL'yi girin: ") 
+    if len(trim(hedef)) == 0:
+        println("[-] Hata: IP adresi boş bırakılamaz!")
+        return 1      
+    println("\n[+] Hedef Sistem: #{hedef}")
+    println("[*] Nmap motoru başlatılıyor...")  
+    try:
+        let nm = nmap::PortScanner()
+        let argumanlar = "-sS -sV -O -A -p- -T4 --script=\"default,vuln,exploit,auth,discovery\" -vv"        
+        println("[*] Vulnerability taraması başladı. Lütfen bekleyin, bu işlem biraz zaman alabilir...")
+        nm.scan(hedef, null, argumanlar)        
+        println("\n[+] Tarama başarıyla tamamlandı! Sonuçlar yazdırılıyor...\n")      
+        let host_listesi = nm.all_hosts()      
+        if len(host_listesi) == 0:
+            println("[-] Hedefe ulaşılamadı. Cihaz kapalı olabilir veya ping isteklerini engelliyor.")
+            return 0      
+        for h in host_listesi:
+            println("════════════════════════════════════════════════════")
+            println("Hedef Cihaz: #{h} (#{nm[h].hostname()})")
+            println("Bağlantı Durumu: #{nm[h].state()}")
+            println("════════════════════════════════════════════════════")  
+            let protokoller = nm[h].all_protocols()
+            for proto in protokoller:
+                println("\n[+] #{upper(proto)} Protokolü Sonuçları:")   
+                let portlar = keys(nm[h][proto])
+                for prt in portlar:
+                    let port_bilgisi = nm[h][proto][prt]
+                    let state = port_bilgisi["state"]
+                    let name = port_bilgisi["name"]
+                    let version = port_bilgisi["version"] 
+                    println("  -> Port: #{prt} \t Durum: #{state} \t Servis: #{name} \t Versiyon: #{version}")
+                    if has_key(port_bilgisi, "script"):
+                        println("     [!] Zafiyet / Script Analiz Sonuçları:")
+                        let script_sonuclari = port_bilgisi["script"]
+                        let script_isimleri = keys(script_sonuclari)
+                        for s_isim in script_isimleri:
+                            let s_ciktisi = script_sonuclari[s_isim]
+                            println("       * #{s_isim}: \n         #{trim(s_ciktisi)}")
+    catch hata:
+        println("\n❌ Tarama sırasında bir hata oluştu veya python-nmap yüklü değil!")
+        println("Sisteminizde kurulu olduğundan emin olun (Terminalde: pip install python-nmap)")
+        println("Hata detayı: #{hata}")
+    0
+main()
